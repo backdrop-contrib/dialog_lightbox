@@ -15,26 +15,26 @@ An accessible Colorbox and Glightbox replacement for Backdrop CMS. It opens imag
 
 ## How it compares
 
-| | Colorbox | Glightbox | Dialog Lightbox |
-|---|---|---|---|
-| Built on | jQuery Colorbox plugin | GLightbox library | The browser's `<dialog>` element |
-| Script size, compressed | 7 KB, or 14 KB with HTML captions | 16 KB | 5 KB |
-| Loaded on | Every page, unless limited by path | Pages with a lightbox image | Pages with a lightbox link |
-| Added to the page before use | A hidden dialog and unnamed buttons | Nothing | Nothing |
-| Alt text on the opened image | Yes | No | Yes |
-| Small phones | Off by default up to 480px wide | Yes, with swipe | Yes, with swipe |
-| Zoom | No | Yes | The browser's own pinch zoom |
-| Galleries | By post, page, field or name | By content type or View | By post, page, field or name |
-| Captions | One, can contain HTML | Title and description, in a choice of positions | One, plain text |
-| Images in text | Links with a class | No | Text filter, or links with a class |
-| Videos | Yes, in a frame | No | YouTube and Vimeo |
-| Pages, and parts of a page | Yes | No | Yes, from the same site |
-| Slideshow | Yes | No | No |
-| Transition effects | Choice | Choice | Fade |
-| Appearance | Choice of styles | One style | One style, changed with CSS settings |
-| Settings | For the site and each display | For the site and each display | For each display |
+| | Dialog Lightbox | Colorbox | Glightbox | PhotoSwipe | Featherlight |
+|---|---|---|---|---|---|
+| Built on | The browser's `<dialog>` element | jQuery Colorbox plugin | GLightbox library | PhotoSwipe 4 library | jQuery Featherlight plugin |
+| Script size, compressed | 5 KB | 7 KB, or 14 KB with HTML captions | 16 KB | 18 KB | 6 KB |
+| Loaded on | Pages with a lightbox link | Every page, unless limited by path | Pages with a lightbox image | Every page, or pages with a lightbox image | Pages with a lightbox image, or every page |
+| Added to the page before use | Nothing | A hidden dialog and unnamed buttons | Nothing | A hidden dialog | Nothing |
+| Tab key stays in the lightbox | Yes | Yes | Yes | No | Yes |
+| Alt text on the opened image | Yes | Yes | No | No | No |
+| Small phones | Yes, with swipe | Off by default up to 480px wide | Yes, with swipe | Yes, with swipe | Yes, swipe optional |
+| Zoom | The browser's own pinch zoom | No | Yes | Yes | No |
+| Galleries | By post, page, field or name | By post, page, field or name | By content type or View | By field or View | One for the page |
+| Captions | One, plain text | One, can contain HTML | Title and description, in a choice of positions | One | One, from the alt or title text |
+| Images in text | Text filter, or links with a class | Links with a class | No | Links with a class | Links with an attribute |
+| Videos, pages and parts of a page | YouTube, Vimeo and the same site | Yes | No | No | Links with an attribute |
+| Slideshow | No | Yes | No | No | No |
+| Transition effects | Fade | Choice | Choice | Zoom and slide | Fade |
+| Appearance | One style, changed with CSS settings | Choice of styles | One style | One style | One style |
+| Settings | For each display | For the site and each display | For the site and each display | For the site and each display | For the site and each display |
 
-Compared in December 2026 with the Backdrop modules Colorbox 1.x-2.17.4 and Glightbox 1.x-1.0.4, using their default settings.
+Compared in December 2026 using the Backdrop modules Colorbox 1.x-2.17.4, Glightbox 1.x-1.0.4, PhotoSwipe 1.x-2.1.3 and Featherlight 1.x-1.0.4. The Colorbox Swipe module adds swiping to Colorbox.
 
 ## Requirements
 
