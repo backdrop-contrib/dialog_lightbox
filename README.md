@@ -2,9 +2,20 @@
 
 An accessible Colorbox and Glightbox replacement for Backdrop CMS. It opens images in a lightbox built on the browser's own `<dialog>` element, with one small script, no jQuery plugin and no external libraries. Sites using the Colorbox or Glightbox module can switch their image fields and Views over from one page.
 
+## Why Dialog Lightbox?
+
+Colorbox has served Backdrop and Drupal sites well for years, but it dates from before browsers could do this job themselves:
+
+- **It adds to every page.** By default, Colorbox loads its files on every page outside the admin area, then adds a hidden dialog and three empty, unnamed buttons, even where there is nothing to open. Accessibility checkers can report those buttons as errors on every page.
+- **It needs jQuery and a library.** It is built on the jQuery Colorbox plugin, plus the DOMPurify library if captions contain HTML. Each has to be kept up to date.
+
+Browsers now have a `<dialog>` element that keeps the keyboard inside the lightbox, closes on Escape and returns to where you were. Dialog Lightbox uses that, so it needs only one small script of its own, with no jQuery code and no library. Pages without a lightbox link load nothing, and the buttons are not created until somebody opens an image.
+
+Colorbox may still suit you better if you need a slideshow, HTML in captions or its choice of styles.
+
 ## Features
 
-- **Nothing loaded until needed.** The script and styles are added only to pages that show a lightbox image, and the lightbox itself is created when somebody first opens it, so there are no hidden buttons on the page.
+- **Nothing loaded until needed.** The script and styles are added only to pages with a lightbox link, and the lightbox itself is created when somebody first opens it, so there are no hidden buttons on the page.
 - **Easy to style**, with CSS settings and ready-made examples in the manual.
 - **Accessible.** The page behind cannot be reached while the lightbox is open, focus returns to the thumbnail when it closes, every button has a name, and gallery changes are announced to screen readers.
 - **Keyboard, mouse and touch.** Swipe, or use the arrow keys, Home, End and Escape, or click the image, the buttons or the area around it.
