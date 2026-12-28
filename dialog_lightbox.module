@@ -43,6 +43,144 @@ function dialog_lightbox_library_info() {
 }
 
 /**
+ * Implements hook_preprocess_page().
+ *
+ * Loads the lightbox for links written into content, templates or Views, which
+ * have no other way to ask for it. Pages without such a link load nothing.
+ */
+function dialog_lightbox_preprocess_page(&$variables) {
+  // Links written for Colorbox keep working once that module is off.
+  $classes = module_exists('colorbox') ? 'dialog-lightbox' : 'dialog-lightbox|colorbox(?:-load|-inline)?';
+  $pattern = '/<a\s[^>]*\bclass=["\'](?:[^"\']*\s)?(?:' . $classes . ')[\s"\']/i';
+  if (is_string($variables['page']) && preg_match($pattern, $variables['page'])) {
+    backdrop_add_library('dialog_lightbox', 'dialog_lightbox');
+  }
+}
+
+/**
+ * Implements hook_filter_info().
+ */
+function dialog_lightbox_filter_info() {
+  $filters['dialog_lightbox'] = array(
+    'title' => t('Open images in a lightbox'),
+    'description' => t('Opens images in the text in Dialog Lightbox, when they link to a larger image.'),
+    'process callback' => '_dialog_lightbox_filter',
+    'settings callback' => '_dialog_lightbox_filter_settings',
+    'default settings' => array(
+      'unlinked' => 0,
+    ),
+    // After HTML is limited, before captions are added.
+    'weight' => 3,
+  );
+
+  return $filters;
+}
+
+/**
+ * Implements callback_filter_settings().
+ */
+function _dialog_lightbox_filter_settings($form, &$form_state, $filter, $format) {
+  $settings['unlinked'] = array(
+    '#type' => 'checkbox',
+    '#title' => t('Include images that are not linked to anything'),
+    '#default_value' => $filter->settings['unlinked'] ?? 0,
+    '#description' => t('Opens the original of each image. Add the class <code>no-lightbox</code> to an image to leave it out.'),
+  );
+
+  return $settings;
+}
+
+/**
+ * Implements callback_filter_process().
+ *
+ * Marks images in text so that they open in the lightbox, as one gallery.
+ */
+function _dialog_lightbox_filter($text, $filter) {
+  if (stripos($text, '<img') === FALSE) {
+    return $text;
+  }
+
+  $document = filter_dom_load($text);
+  $gallery = 'text-' . substr(md5($text), 0, 8);
+  $changed = FALSE;
+  // Copied to an array first, because wrapping an image changes the live list.
+  foreach (iterator_to_array($document->getElementsByTagName('img')) as $image) {
+    $link = NULL;
+    $figure = NULL;
+    for ($parent = $image->parentNode; $parent instanceof DOMElement; $parent = $parent->parentNode) {
+      if ($parent->tagName == 'a') {
+        $link = $link ?? $parent;
+      }
+      elseif ($parent->tagName == 'figure') {
+        $figure = $figure ?? $parent;
+      }
+    }
+
+    // Links that already belong to a lightbox are left to it.
+    $link_classes = $link ? $link->getAttribute('class') : '';
+    if (preg_match('/(^|\s)no-lightbox(\s|$)/', $image->getAttribute('class') . ' ' . $link_classes)
+      || preg_match('/(^|\s)(dialog-lightbox|colorbox(-load|-inline)?|glightbox)(\s|$)/', $link_classes)) {
+      continue;
+    }
+
+    if ($link) {
+      if (!_dialog_lightbox_is_image_url($link->getAttribute('href'))) {
+        continue;
+      }
+    }
+    else {
+      $url = $image->getAttribute('src');
+      if (empty($filter->settings['unlinked']) || !_dialog_lightbox_is_image_url($url)) {
+        continue;
+      }
+      // An image style's address contains that of the original.
+      if (strpos($url, '/styles/') !== FALSE) {
+        $url = preg_replace('#/styles/[^/]+/public/([^?]+).*#', '/$1', $url);
+      }
+      $link = $document->createElement('a');
+      $link->setAttribute('href', $url);
+      if (trim($image->getAttribute('alt')) === '') {
+        $link->setAttribute('aria-label', t('View larger image'));
+      }
+      $image->parentNode->replaceChild($link, $image);
+      $link->appendChild($image);
+    }
+
+    $caption = $image->getAttribute('data-caption');
+    if ($caption !== '') {
+      $caption = decode_entities(strip_tags($caption));
+    }
+    elseif ($figure && $figure->getElementsByTagName('figcaption')->length) {
+      $caption = $figure->getElementsByTagName('figcaption')->item(0)->textContent;
+    }
+    else {
+      $caption = $link->getAttribute('title') ?: $image->getAttribute('title');
+    }
+
+    $link->setAttribute('class', trim($link->getAttribute('class') . ' dialog-lightbox'));
+    $link->setAttribute('data-lightbox-gallery', $gallery);
+    $link->setAttribute('data-lightbox-caption', trim($caption));
+    $link->setAttribute('aria-haspopup', 'dialog');
+    $changed = TRUE;
+  }
+
+  return $changed ? filter_dom_serialize($document) : $text;
+}
+
+/**
+ * Checks whether an address is that of an image file.
+ *
+ * @param string $url
+ *   The address, as written in a link or image.
+ *
+ * @return bool
+ *   TRUE if it is a web address or path ending in an image file name.
+ */
+function _dialog_lightbox_is_image_url($url) {
+  return (bool) preg_match('#^(?:https?:)?[^:?\#]+\.(?:jpe?g|png|gif|webp|avif|svg)(?:[?\#]|$)#i', trim($url));
+}
+
+/**
  * Implements hook_theme().
  */
 function dialog_lightbox_theme() {

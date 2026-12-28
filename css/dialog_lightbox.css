@@ -12,6 +12,9 @@ a.dialog-lightbox[hidden] {
   --dialog-lightbox-text: #fff;
   --dialog-lightbox-frame: #fff;
   --dialog-lightbox-frame-width: 0.625rem;
+  --dialog-lightbox-panel: #fff;
+  --dialog-lightbox-panel-text: #1a1a1a;
+  --dialog-lightbox-panel-width: 60rem;
   --dialog-lightbox-button-size: 2.75rem;
   --dialog-lightbox-gap: 0.5rem;
   --dialog-lightbox-gutter: calc(var(--dialog-lightbox-button-size) + 2 * var(--dialog-lightbox-gap));
@@ -79,6 +82,49 @@ html:has(.dialog-lightbox__dialog[open]) {
   visibility: hidden;
 }
 
+/* Holds a video, a page or part of the current page. */
+.dialog-lightbox__panel {
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  width: var(--dialog-lightbox-panel-width);
+  max-width: 100%;
+  min-height: 0;
+  max-height: 100%;
+  padding: 1.5rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--dialog-lightbox-panel);
+  color: var(--dialog-lightbox-panel-text);
+}
+
+.dialog-lightbox__panel:focus-visible {
+  outline: 3px solid var(--dialog-lightbox-text);
+  outline-offset: 3px;
+}
+
+.dialog-lightbox__panel iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.is-page .dialog-lightbox__panel {
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+
+.is-video .dialog-lightbox__panel {
+  /* As wide as fits with the height that leaves room for a caption and counter. */
+  width: 100%;
+  max-width: min(100%, calc((100vh - 12rem) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  background: #000;
+}
+
 .dialog-lightbox__footer {
   flex: none;
   box-sizing: border-box;
@@ -98,6 +144,8 @@ html:has(.dialog-lightbox__dialog[open]) {
   font-size: 0.875rem;
 }
 
+.dialog-lightbox__image[hidden],
+.dialog-lightbox__panel[hidden],
 .dialog-lightbox__footer[hidden],
 .dialog-lightbox__counter[hidden],
 .dialog-lightbox__button[hidden] {

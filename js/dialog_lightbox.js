@@ -1,6 +1,7 @@
 /**
  * @file
- * Opens links with the "dialog-lightbox" class in a modal dialog.
+ * Opens links with the "dialog-lightbox" class in a modal dialog: images,
+ * videos, pages of this site, or part of the current page.
  *
  * The dialog is created on first use, so a page nobody clicks on carries no
  * lightbox markup. Clicks are handled on the document, so links added later by
@@ -10,6 +11,9 @@
   'use strict';
 
   var SELECTOR = 'a.dialog-lightbox[href]';
+  // Links written for the Colorbox module, taken over when it is not running.
+  var COLORBOX = ', a.colorbox[href], a.colorbox-load[href], a.colorbox-inline[href]';
+  var IMAGE_FILE = /\.(jpe?g|png|gif|webp|avif|svg)$/i;
 
   // The dialog and its parts, set by build().
   var ui = null;
@@ -19,6 +23,8 @@
   var opener = null;
   // Where a one-finger touch began, while it could still become a swipe.
   var touch = null;
+  // Puts part of the page back after it has been shown in the dialog.
+  var putBack = null;
 
   /**
    * Creates an element, sets its properties and adds it to a parent.
@@ -50,21 +56,21 @@
   function build() {
     ui = {};
     ui.dialog = add(document.body, 'dialog', 'dialog-lightbox__dialog');
-    ui.dialog.setAttribute('aria-label', Backdrop.t('Image viewer'));
 
     ui.close = addButton('close', '\u00d7', Backdrop.t('Close'), function () {
       ui.dialog.close();
     });
     ui.close.autofocus = true;
-    ui.previous = addButton('previous', '\u2039', Backdrop.t('Previous image'), function () {
+    ui.previous = addButton('previous', '\u2039', Backdrop.t('Previous'), function () {
       show(current - 1);
     });
-    ui.next = addButton('next', '\u203a', Backdrop.t('Next image'), function () {
+    ui.next = addButton('next', '\u203a', Backdrop.t('Next'), function () {
       show(current + 1);
     });
 
-    var figure = add(ui.dialog, 'figure', 'dialog-lightbox__figure');
+    var figure = ui.figure = add(ui.dialog, 'figure', 'dialog-lightbox__figure');
     ui.image = add(figure, 'img', 'dialog-lightbox__image', { alt: '' });
+    ui.panel = add(figure, 'div', 'dialog-lightbox__panel');
     ui.footer = add(figure, 'figcaption', 'dialog-lightbox__footer');
     ui.caption = add(ui.footer, 'div', 'dialog-lightbox__caption');
     ui.counter = add(ui.footer, 'div', 'dialog-lightbox__counter');
@@ -87,8 +93,7 @@
     ui.dialog.addEventListener('touchstart', onTouchStart, { passive: true });
     ui.dialog.addEventListener('touchend', onTouchEnd, { passive: true });
     ui.dialog.addEventListener('close', function () {
-      // Stops a large image that is still downloading.
-      ui.image.removeAttribute('src');
+      clear();
       // Safari does not focus a clicked link, so cannot return focus to it.
       if (opener && opener.isConnected) {
         opener.focus({ preventScroll: true });
@@ -105,7 +110,7 @@
         show(current + 1);
       }
     }
-    else if (!event.target.closest('button, figcaption')) {
+    else if (event.target === ui.dialog || event.target === ui.figure) {
       ui.dialog.close();
     }
   }
@@ -115,7 +120,8 @@
    */
   function onKeydown(event) {
     // Leave browser shortcuts such as Alt+Left alone.
-    if (links.length < 2 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+    // Leave keys used inside a page section, such as in a form field, alone too.
+    if (links.length < 2 || ui.panel.contains(event.target) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
       return;
     }
     var forward = getComputedStyle(ui.dialog).direction === 'rtl' ? -1 : 1;
@@ -137,7 +143,7 @@
   function onTouchStart(event) {
     // Two fingers are a pinch, and one finger moves around a zoomed image.
     var zoomed = window.visualViewport && window.visualViewport.scale > 1.01;
-    touch = links.length > 1 && event.touches.length === 1 && !zoomed ? event.touches[0] : null;
+    touch = links.length > 1 && !ui.panel.contains(event.target) && event.touches.length === 1 && !zoomed ? event.touches[0] : null;
   }
 
   /**
@@ -165,43 +171,193 @@
     var alt = link.dataset.lightboxAlt;
     // Links written by other code may carry only a title and a thumbnail.
     if (caption === undefined) {
-      caption = link.title;
+      caption = link.title || (isColorbox(link) && new URL(link.href).searchParams.get('title')) || '';
     }
     if (alt === undefined) {
       alt = thumbnail ? thumbnail.alt : '';
     }
-    return { caption: caption, alt: alt };
+    return { caption: caption, alt: alt, name: caption || alt || link.textContent.trim() };
   }
 
   /**
-   * Shows the image at a position in the gallery, wrapping at either end.
+   * Checks whether a link was written for Colorbox rather than this module.
+   */
+  function isColorbox(link) {
+    return !link.classList.contains('dialog-lightbox');
+  }
+
+  /**
+   * Returns the selector for the links this script opens.
+   */
+  function selector() {
+    return SELECTOR + (window.jQuery && window.jQuery.colorbox ? '' : COLORBOX);
+  }
+
+  /**
+   * Returns the name of the gallery a link belongs to, if any.
+   */
+  function galleryOf(link) {
+    if (!isColorbox(link)) {
+      return link.dataset.lightboxGallery;
+    }
+    return link.dataset.colorboxGallery || (/^gallery/.test(link.rel) ? link.rel : '');
+  }
+
+  /**
+   * Returns the address of the player for a YouTube or Vimeo link.
+   */
+  function videoAddress(link) {
+    var host = link.hostname.replace(/^(www|m)\./, '');
+    var match;
+    if (host === 'youtu.be') {
+      match = link.pathname.match(/^\/([\w-]+)/);
+    }
+    else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      match = link.pathname === '/watch' ? link.search.match(/[?&]v=([\w-]+)/) : link.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]+)/);
+    }
+    else if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+      match = link.pathname.match(/^\/(?:video\/)?(\d+)(?:\/(\w+))?/);
+      return match ? 'https://player.vimeo.com/video/' + match[1] + '?autoplay=1&dnt=1' + (match[2] ? '&h=' + match[2] : '') : '';
+    }
+    return match ? 'https://www.youtube-nocookie.com/embed/' + match[1] + '?autoplay=1' : '';
+  }
+
+  /**
+   * Works out what a link should show.
+   *
+   * Returns nothing for a link the lightbox should leave alone. Other sites and
+   * uploaded files are never framed, as they could pass themselves off as part
+   * of this site.
+   */
+  function getTarget(link) {
+    if (!isWebAddress(link)) {
+      return null;
+    }
+    var colorbox = isColorbox(link);
+    var local = link.origin === location.origin;
+    // Colorbox inline links can carry the address of another page, for use
+    // without JavaScript.
+    if (link.hash.length > 1 && local && (link.pathname === location.pathname || (colorbox && link.classList.contains('colorbox-inline')))) {
+      var section = document.getElementById(link.hash.slice(1));
+      return section && section !== document.body ? { type: 'section', section: section } : null;
+    }
+    var video = videoAddress(link);
+    if (video) {
+      return { type: 'video', address: video };
+    }
+    var isPage = colorbox ? link.classList.contains('colorbox-load') && !IMAGE_FILE.test(link.pathname) : link.dataset.lightboxType === 'page';
+    if (!isPage) {
+      return { type: 'image', address: link.href };
+    }
+    return local && !/\/files\//.test(link.pathname + link.search) ? { type: 'page', address: link.href } : null;
+  }
+
+  /**
+   * Empties the dialog, which also stops a download or a playing video.
+   */
+  function clear() {
+    if (putBack) {
+      putBack();
+      putBack = null;
+    }
+    ui.panel.textContent = '';
+    ui.panel.removeAttribute('tabindex');
+    ui.panel.removeAttribute('role');
+    ui.panel.removeAttribute('aria-label');
+    ui.panel.style.width = '';
+    ui.image.removeAttribute('src');
+  }
+
+  /**
+   * Shows a video or a page in a frame.
+   */
+  function showFrame(target, name) {
+    var frame = document.createElement('iframe');
+    frame.title = name || Backdrop.t('Video');
+    frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.addEventListener('load', function () {
+      ui.dialog.classList.remove('is-loading');
+    });
+    frame.src = target.address;
+    ui.panel.appendChild(frame);
+  }
+
+  /**
+   * Moves part of the page into the dialog.
+   *
+   * It is moved, not copied, so forms and scripts in it keep working.
+   */
+  function showSection(section, name) {
+    var marker = document.createComment('dialog-lightbox');
+    var wasHidden = section.hidden;
+    section.parentNode.replaceChild(marker, section);
+    section.hidden = false;
+    ui.panel.appendChild(section);
+    // Lets the keyboard scroll a long section.
+    ui.panel.tabIndex = 0;
+    ui.panel.setAttribute('role', 'group');
+    ui.panel.setAttribute('aria-label', name);
+    ui.dialog.classList.remove('is-loading');
+    putBack = function () {
+      section.hidden = wasHidden;
+      if (marker.parentNode) {
+        marker.parentNode.replaceChild(section, marker);
+      }
+    };
+  }
+
+  /**
+   * Shows the item at a position in the gallery, wrapping at either end.
    */
   function show(index) {
     current = (index + links.length) % links.length;
     var link = links[current];
     var text = describe(link);
+    var target = getTarget(link);
+    var isImage = target.type === 'image';
     var isGallery = links.length > 1;
-    var position = Backdrop.t('Image @current of @total', {
+    var position = Backdrop.t(isImage ? 'Image @current of @total' : 'Item @current of @total', {
       '@current': current + 1,
       '@total': links.length
     });
 
+    clear();
+    ui.dialog.setAttribute('aria-label', isImage ? Backdrop.t('Image viewer') : text.name || Backdrop.t('Viewer'));
     ui.dialog.classList.remove('is-error');
     ui.dialog.classList.add('is-loading');
     ui.dialog.classList.toggle('is-gallery', isGallery);
+    ['video', 'page', 'section'].forEach(function (type) {
+      ui.dialog.classList.toggle('is-' + type, target.type === type);
+    });
     ui.dialog.classList.toggle('is-framed', link.dataset.lightboxFrame !== 'none');
     ui.previous.hidden = ui.next.hidden = ui.counter.hidden = !isGallery;
     ui.footer.hidden = !isGallery && !text.caption;
 
     // An alt matching the visible caption would be read out twice.
     ui.image.alt = text.alt === text.caption ? '' : text.alt;
-    ui.image.src = link.href;
     ui.caption.textContent = text.caption;
     ui.counter.textContent = position;
-    ui.status.textContent = isGallery ? position + '. ' + (text.alt || text.caption) : '';
+    ui.image.hidden = !isImage;
+    ui.panel.hidden = isImage;
+    if (isImage) {
+      ui.image.src = target.address;
+    }
+    else {
+      var width = link.dataset.lightboxWidth || (isColorbox(link) && new URL(link.href).searchParams.get('width'));
+      ui.panel.style.width = parseInt(width, 10) > 0 ? parseInt(width, 10) + 'px' : '';
+      if (target.type === 'section') {
+        showSection(target.section, text.name);
+      }
+      else {
+        showFrame(target, text.name);
+      }
+    }
+    ui.status.textContent = isGallery ? position + '. ' + (text.alt || text.name) : '';
 
-    if (isGallery) {
-      new Image().src = links[(current + 1) % links.length].href;
+    var following = isGallery && getTarget(links[(current + 1) % links.length]);
+    if (following && following.type === 'image') {
+      new Image().src = following.address;
     }
   }
 
@@ -209,9 +365,9 @@
    * Opens the lightbox for a link, with the rest of its gallery.
    */
   function open(link) {
-    var gallery = link.dataset.lightboxGallery;
-    links = !gallery ? [link] : Array.from(document.querySelectorAll(SELECTOR)).filter(function (item) {
-      return item.dataset.lightboxGallery === gallery && isWebAddress(item);
+    var gallery = galleryOf(link);
+    links = !gallery ? [link] : Array.from(document.querySelectorAll(selector())).filter(function (item) {
+      return galleryOf(item) === gallery && getTarget(item);
     });
     opener = link;
     if (!ui) {
@@ -229,12 +385,12 @@
   }
 
   document.addEventListener('click', function (event) {
-    var link = event.target.closest ? event.target.closest(SELECTOR) : null;
+    var link = event.target.closest ? event.target.closest(selector()) : null;
     // Modified clicks keep their usual meaning, such as opening a new tab. In a
-    // browser without dialog support the link simply opens the image.
+    // browser without dialog support the link simply opens its address.
     if (!link || event.defaultPrevented || event.button !== 0 ||
       event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-      !window.HTMLDialogElement || !isWebAddress(link)) {
+      !window.HTMLDialogElement || !getTarget(link)) {
       return;
     }
     event.preventDefault();

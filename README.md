@@ -5,11 +5,36 @@ An accessible Colorbox and Glightbox replacement for Backdrop CMS. It opens imag
 ## Features
 
 - **Nothing loaded until needed.** The script and styles are added only to pages that show a lightbox image, and the lightbox itself is created when somebody first opens it, so there are no hidden buttons on the page.
+- **Easy to style**, with CSS settings and ready-made examples in the manual.
 - **Accessible.** The page behind cannot be reached while the lightbox is open, focus returns to the thumbnail when it closes, every button has a name, and gallery changes are announced to screen readers.
 - **Keyboard, mouse and touch.** Swipe, or use the arrow keys, Home, End and Escape, or click the image, the buttons or the area around it.
 - **Galleries** by post, by page, by field or by a name of your own.
+- **More than image fields.** A text filter opens images in text, and links can open YouTube and Vimeo videos, pages of the site or part of a page.
 - **Works without JavaScript.** Thumbnails are ordinary links to the larger image.
-- **Easy move from Colorbox or Glightbox.** One page switches a site's image fields and Views, keeping their settings.
+- **Easy move from Colorbox or Glightbox.** One page switches a site's image fields and Views, keeping their settings. Links written for Colorbox in content keep working once it is off.
+
+## How it compares
+
+| | Colorbox | Glightbox | Dialog Lightbox |
+|---|---|---|---|
+| Built on | jQuery Colorbox plugin | GLightbox library | The browser's `<dialog>` element |
+| Script size, compressed | 7 KB, or 14 KB with HTML captions | 16 KB | 5 KB |
+| Loaded on | Every page, unless limited by path | Pages with a lightbox image | Pages with a lightbox link |
+| Added to the page before use | A hidden dialog and unnamed buttons | Nothing | Nothing |
+| Alt text on the opened image | Yes | No | Yes |
+| Small phones | Off by default up to 480px wide | Yes, with swipe | Yes, with swipe |
+| Zoom | No | Yes | The browser's own pinch zoom |
+| Galleries | By post, page, field or name | By content type or View | By post, page, field or name |
+| Captions | One, can contain HTML | Title and description, in a choice of positions | One, plain text |
+| Images in text | Links with a class | No | Text filter, or links with a class |
+| Videos | Yes, in a frame | No | YouTube and Vimeo |
+| Pages, and parts of a page | Yes | No | Yes, from the same site |
+| Slideshow | Yes | No | No |
+| Transition effects | Choice | Choice | Fade |
+| Appearance | Choice of styles | One style | One style, changed with CSS settings |
+| Settings | For the site and each display | For the site and each display | For each display |
+
+Compared in December 2026 with the Backdrop modules Colorbox 1.x-2.17.4 and Glightbox 1.x-1.0.4, using their default settings.
 
 ## Requirements
 

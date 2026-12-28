@@ -328,10 +328,10 @@ function _dialog_lightbox_blockers(array $other) {
   if (module_exists('colorbox')) {
     $config = config('colorbox.settings');
     if ($config->get('colorbox_load')) {
-      $items[] = t('"Colorbox load" is on. Links that use it, often to videos, will open as ordinary links.');
+      $items[] = t('"Colorbox load" is on. Links that use it to open YouTube or Vimeo videos, images or pages of this site will open in Dialog Lightbox once Colorbox is off. Links to other sites and to uploaded files will open as ordinary links.');
     }
     if ($config->get('colorbox_inline')) {
-      $items[] = t('"Colorbox inline" is on. Links that use it to open part of a page will stop doing so.');
+      $items[] = t('"Colorbox inline" is on. Links that use it to open part of a page will use Dialog Lightbox once Colorbox is off.');
     }
   }
 
@@ -363,7 +363,7 @@ function dialog_lightbox_convert_form($form, &$form_state) {
 
   $form['help'] = array(
     '#type' => 'help',
-    '#markup' => t('Dialog Lightbox has no settings of its own. To use it, choose the <em>Dialog Lightbox</em> format for an image field under Manage Displays, or in a View. If this site uses Colorbox or Glightbox, you can switch its images over here.'),
+    '#markup' => t('Dialog Lightbox has no settings of its own. To use it, choose the <em>Dialog Lightbox</em> format for an image field under Manage Displays, or in a View. For images in text, turn on <em>Open images in a lightbox</em> in the text format. If this site uses Colorbox or Glightbox, you can switch its images over here.'),
   );
 
   if (!$found['convert']) {
