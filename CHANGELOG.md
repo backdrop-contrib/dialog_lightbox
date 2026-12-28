@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.x-1.0.0-beta2 (2026-12-28)
+
+### Changed
+
+- The script follows the Backdrop JavaScript standards: `const` and `let` instead of `var`, and named functions for easier debugging.
+- The README lists the browser versions the lightbox really needs (Chrome and Edge 88).
+
 ## 1.x-1.0.0-beta1 (2026-12-28)
 
 ### Added

@@ -10,27 +10,27 @@
 (function () {
   'use strict';
 
-  var SELECTOR = 'a.dialog-lightbox[href]';
+  const linkSelector = 'a.dialog-lightbox[href]';
   // Links written for the Colorbox module, taken over when it is not running.
-  var COLORBOX = ', a.colorbox[href], a.colorbox-load[href], a.colorbox-inline[href]';
-  var IMAGE_FILE = /\.(jpe?g|png|gif|webp|avif|svg)$/i;
+  const colorboxSelector = ', a.colorbox[href], a.colorbox-load[href], a.colorbox-inline[href]';
+  const imageFile = /\.(jpe?g|png|gif|webp|avif|svg)$/i;
 
   // The dialog and its parts, set by build().
-  var ui = null;
+  let ui = null;
   // The links in the open gallery, the position in it, and the link clicked.
-  var links = [];
-  var current = 0;
-  var opener = null;
+  let links = [];
+  let current = 0;
+  let opener = null;
   // Where a one-finger touch began, while it could still become a swipe.
-  var touch = null;
+  let touch = null;
   // Puts part of the page back after it has been shown in the dialog.
-  var putBack = null;
+  let putBack = null;
 
   /**
    * Creates an element, sets its properties and adds it to a parent.
    */
   function add(parent, tag, className, properties) {
-    var element = document.createElement(tag);
+    const element = document.createElement(tag);
     element.className = className;
     Object.assign(element, properties || {});
     parent.appendChild(element);
@@ -41,7 +41,7 @@
    * Adds a button showing a symbol, named for assistive technology.
    */
   function addButton(name, symbol, label, onClick) {
-    var button = add(ui.dialog, 'button', 'dialog-lightbox__button dialog-lightbox__' + name, {
+    const button = add(ui.dialog, 'button', 'dialog-lightbox__button dialog-lightbox__' + name, {
       type: 'button',
       textContent: symbol
     });
@@ -57,18 +57,12 @@
     ui = {};
     ui.dialog = add(document.body, 'dialog', 'dialog-lightbox__dialog');
 
-    ui.close = addButton('close', '\u00d7', Backdrop.t('Close'), function () {
-      ui.dialog.close();
-    });
+    ui.close = addButton('close', '\u00d7', Backdrop.t('Close'), closeDialog);
     ui.close.autofocus = true;
-    ui.previous = addButton('previous', '\u2039', Backdrop.t('Previous'), function () {
-      show(current - 1);
-    });
-    ui.next = addButton('next', '\u203a', Backdrop.t('Next'), function () {
-      show(current + 1);
-    });
+    ui.previous = addButton('previous', '\u2039', Backdrop.t('Previous'), showPrevious);
+    ui.next = addButton('next', '\u203a', Backdrop.t('Next'), showNext);
 
-    var figure = ui.figure = add(ui.dialog, 'figure', 'dialog-lightbox__figure');
+    const figure = ui.figure = add(ui.dialog, 'figure', 'dialog-lightbox__figure');
     ui.image = add(figure, 'img', 'dialog-lightbox__image', { alt: '' });
     ui.panel = add(figure, 'div', 'dialog-lightbox__panel');
     ui.footer = add(figure, 'figcaption', 'dialog-lightbox__footer');
@@ -79,26 +73,62 @@
     ui.status = add(ui.dialog, 'div', 'dialog-lightbox__status');
     ui.status.setAttribute('role', 'status');
 
-    ui.image.addEventListener('load', function () {
-      ui.dialog.classList.remove('is-loading');
-    });
-    ui.image.addEventListener('error', function () {
-      ui.dialog.classList.remove('is-loading');
-      ui.dialog.classList.add('is-error');
-      ui.status.textContent = Backdrop.t('This image could not be loaded.');
-    });
+    ui.image.addEventListener('load', stopLoading);
+    ui.image.addEventListener('error', onImageError);
 
     ui.dialog.addEventListener('click', onDialogClick);
     ui.dialog.addEventListener('keydown', onKeydown);
     ui.dialog.addEventListener('touchstart', onTouchStart, { passive: true });
     ui.dialog.addEventListener('touchend', onTouchEnd, { passive: true });
-    ui.dialog.addEventListener('close', function () {
-      clear();
-      // Safari does not focus a clicked link, so cannot return focus to it.
-      if (opener && opener.isConnected) {
-        opener.focus({ preventScroll: true });
-      }
-    });
+    ui.dialog.addEventListener('close', onDialogClose);
+  }
+
+  /**
+   * Closes the dialog.
+   */
+  function closeDialog() {
+    ui.dialog.close();
+  }
+
+  /**
+   * Steps back through the gallery.
+   */
+  function showPrevious() {
+    show(current - 1);
+  }
+
+  /**
+   * Steps on through the gallery.
+   */
+  function showNext() {
+    show(current + 1);
+  }
+
+  /**
+   * Removes the loading state once the content has arrived.
+   */
+  function stopLoading() {
+    ui.dialog.classList.remove('is-loading');
+  }
+
+  /**
+   * Says that an image could not be loaded.
+   */
+  function onImageError() {
+    stopLoading();
+    ui.dialog.classList.add('is-error');
+    ui.status.textContent = Backdrop.t('This image could not be loaded.');
+  }
+
+  /**
+   * Empties the closed dialog and returns focus to the link that opened it.
+   */
+  function onDialogClose() {
+    clear();
+    // Safari does not focus a clicked link, so cannot return focus to it.
+    if (opener && opener.isConnected) {
+      opener.focus({ preventScroll: true });
+    }
   }
 
   /**
@@ -124,8 +154,8 @@
     if (links.length < 2 || ui.panel.contains(event.target) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
       return;
     }
-    var forward = getComputedStyle(ui.dialog).direction === 'rtl' ? -1 : 1;
-    var targets = {
+    const forward = getComputedStyle(ui.dialog).direction === 'rtl' ? -1 : 1;
+    const targets = {
       ArrowRight: current + forward,
       ArrowLeft: current - forward,
       Home: 0,
@@ -142,7 +172,7 @@
    */
   function onTouchStart(event) {
     // Two fingers are a pinch, and one finger moves around a zoomed image.
-    var zoomed = window.visualViewport && window.visualViewport.scale > 1.01;
+    const zoomed = window.visualViewport && window.visualViewport.scale > 1.01;
     touch = links.length > 1 && !ui.panel.contains(event.target) && event.touches.length === 1 && !zoomed ? event.touches[0] : null;
   }
 
@@ -153,11 +183,11 @@
     if (!touch) {
       return;
     }
-    var x = event.changedTouches[0].clientX - touch.clientX;
-    var y = event.changedTouches[0].clientY - touch.clientY;
+    const x = event.changedTouches[0].clientX - touch.clientX;
+    const y = event.changedTouches[0].clientY - touch.clientY;
     touch = null;
     if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) {
-      var forward = getComputedStyle(ui.dialog).direction === 'rtl' ? 1 : -1;
+      const forward = getComputedStyle(ui.dialog).direction === 'rtl' ? 1 : -1;
       show(current + (x > 0 ? forward : -forward));
     }
   }
@@ -166,9 +196,9 @@
    * Returns the caption and alternative text for a link.
    */
   function describe(link) {
-    var thumbnail = link.querySelector('img');
-    var caption = link.dataset.lightboxCaption;
-    var alt = link.dataset.lightboxAlt;
+    const thumbnail = link.querySelector('img');
+    let caption = link.dataset.lightboxCaption;
+    let alt = link.dataset.lightboxAlt;
     // Links written by other code may carry only a title and a thumbnail.
     if (caption === undefined) {
       caption = link.title || (isColorbox(link) && new URL(link.href).searchParams.get('title')) || '';
@@ -190,7 +220,7 @@
    * Returns the selector for the links this script opens.
    */
   function selector() {
-    return SELECTOR + (window.jQuery && window.jQuery.colorbox ? '' : COLORBOX);
+    return linkSelector + (window.jQuery && window.jQuery.colorbox ? '' : colorboxSelector);
   }
 
   /**
@@ -207,8 +237,8 @@
    * Returns the address of the player for a YouTube or Vimeo link.
    */
   function videoAddress(link) {
-    var host = link.hostname.replace(/^(www|m)\./, '');
-    var match;
+    const host = link.hostname.replace(/^(www|m)\./, '');
+    let match;
     if (host === 'youtu.be') {
       match = link.pathname.match(/^\/([\w-]+)/);
     }
@@ -233,19 +263,19 @@
     if (!isWebAddress(link)) {
       return null;
     }
-    var colorbox = isColorbox(link);
-    var local = link.origin === location.origin;
+    const colorbox = isColorbox(link);
+    const local = link.origin === location.origin;
     // Colorbox inline links can carry the address of another page, for use
     // without JavaScript.
     if (link.hash.length > 1 && local && (link.pathname === location.pathname || (colorbox && link.classList.contains('colorbox-inline')))) {
-      var section = document.getElementById(link.hash.slice(1));
+      const section = document.getElementById(link.hash.slice(1));
       return section && section !== document.body ? { type: 'section', section: section } : null;
     }
-    var video = videoAddress(link);
+    const video = videoAddress(link);
     if (video) {
       return { type: 'video', address: video };
     }
-    var isPage = colorbox ? link.classList.contains('colorbox-load') && !IMAGE_FILE.test(link.pathname) : link.dataset.lightboxType === 'page';
+    const isPage = colorbox ? link.classList.contains('colorbox-load') && !imageFile.test(link.pathname) : link.dataset.lightboxType === 'page';
     if (!isPage) {
       return { type: 'image', address: link.href };
     }
@@ -272,13 +302,11 @@
    * Shows a video or a page in a frame.
    */
   function showFrame(target, name) {
-    var frame = document.createElement('iframe');
+    const frame = document.createElement('iframe');
     frame.title = name || Backdrop.t('Video');
     frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    frame.addEventListener('load', function () {
-      ui.dialog.classList.remove('is-loading');
-    });
+    frame.addEventListener('load', stopLoading);
     frame.src = target.address;
     ui.panel.appendChild(frame);
   }
@@ -289,8 +317,8 @@
    * It is moved, not copied, so forms and scripts in it keep working.
    */
   function showSection(section, name) {
-    var marker = document.createComment('dialog-lightbox');
-    var wasHidden = section.hidden;
+    const marker = document.createComment('dialog-lightbox');
+    const wasHidden = section.hidden;
     section.parentNode.replaceChild(marker, section);
     section.hidden = false;
     ui.panel.appendChild(section);
@@ -299,7 +327,7 @@
     ui.panel.setAttribute('role', 'group');
     ui.panel.setAttribute('aria-label', name);
     ui.dialog.classList.remove('is-loading');
-    putBack = function () {
+    putBack = function putSectionBack() {
       section.hidden = wasHidden;
       if (marker.parentNode) {
         marker.parentNode.replaceChild(section, marker);
@@ -312,12 +340,12 @@
    */
   function show(index) {
     current = (index + links.length) % links.length;
-    var link = links[current];
-    var text = describe(link);
-    var target = getTarget(link);
-    var isImage = target.type === 'image';
-    var isGallery = links.length > 1;
-    var position = Backdrop.t(isImage ? 'Image @current of @total' : 'Item @current of @total', {
+    const link = links[current];
+    const text = describe(link);
+    const target = getTarget(link);
+    const isImage = target.type === 'image';
+    const isGallery = links.length > 1;
+    const position = Backdrop.t(isImage ? 'Image @current of @total' : 'Item @current of @total', {
       '@current': current + 1,
       '@total': links.length
     });
@@ -327,7 +355,7 @@
     ui.dialog.classList.remove('is-error');
     ui.dialog.classList.add('is-loading');
     ui.dialog.classList.toggle('is-gallery', isGallery);
-    ['video', 'page', 'section'].forEach(function (type) {
+    ['video', 'page', 'section'].forEach(function toggleTypeClass(type) {
       ui.dialog.classList.toggle('is-' + type, target.type === type);
     });
     ui.dialog.classList.toggle('is-framed', link.dataset.lightboxFrame !== 'none');
@@ -344,7 +372,7 @@
       ui.image.src = target.address;
     }
     else {
-      var width = link.dataset.lightboxWidth || (isColorbox(link) && new URL(link.href).searchParams.get('width'));
+      const width = link.dataset.lightboxWidth || (isColorbox(link) && new URL(link.href).searchParams.get('width'));
       ui.panel.style.width = parseInt(width, 10) > 0 ? parseInt(width, 10) + 'px' : '';
       if (target.type === 'section') {
         showSection(target.section, text.name);
@@ -355,7 +383,7 @@
     }
     ui.status.textContent = isGallery ? position + '. ' + (text.alt || text.name) : '';
 
-    var following = isGallery && getTarget(links[(current + 1) % links.length]);
+    const following = isGallery && getTarget(links[(current + 1) % links.length]);
     if (following && following.type === 'image') {
       new Image().src = following.address;
     }
@@ -365,8 +393,8 @@
    * Opens the lightbox for a link, with the rest of its gallery.
    */
   function open(link) {
-    var gallery = galleryOf(link);
-    links = !gallery ? [link] : Array.from(document.querySelectorAll(selector())).filter(function (item) {
+    const gallery = galleryOf(link);
+    links = !gallery ? [link] : Array.from(document.querySelectorAll(selector())).filter(function isInGallery(item) {
       return galleryOf(item) === gallery && getTarget(item);
     });
     opener = link;
@@ -384,8 +412,11 @@
     return link.protocol === 'https:' || link.protocol === 'http:';
   }
 
-  document.addEventListener('click', function (event) {
-    var link = event.target.closest ? event.target.closest(selector()) : null;
+  /**
+   * Opens the lightbox when one of its links is clicked.
+   */
+  function onDocumentClick(event) {
+    const link = event.target.closest ? event.target.closest(selector()) : null;
     // Modified clicks keep their usual meaning, such as opening a new tab. In a
     // browser without dialog support the link simply opens its address.
     if (!link || event.defaultPrevented || event.button !== 0 ||
@@ -395,5 +426,7 @@
     }
     event.preventDefault();
     open(link);
-  });
+  }
+
+  document.addEventListener('click', onDocumentClick);
 })();

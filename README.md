@@ -57,7 +57,7 @@ Compared in December 2026 using the Backdrop modules Colorbox 1.x-2.17.4, Glight
 
 ## Browsers
 
-The lightbox needs Chrome 37, Edge 79, Firefox 98 or Safari 15.4, or later. In anything older, or with JavaScript off, clicking a thumbnail opens the larger image as an ordinary link.
+The lightbox needs Chrome 88, Edge 88, Firefox 98 or Safari 15.4, or later. In a browser without the `<dialog>` element, or with JavaScript off, clicking a thumbnail opens the larger image as an ordinary link.
 
 ## Installation
 
