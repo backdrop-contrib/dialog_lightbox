@@ -10,7 +10,7 @@
 function dialog_lightbox_menu() {
   $items['admin/config/media/dialog-lightbox'] = array(
     'title' => 'Dialog Lightbox',
-    'description' => 'Switch image fields from Colorbox to Dialog Lightbox.',
+    'description' => 'Switch image fields from Colorbox or Glightbox to Dialog Lightbox.',
     'page callback' => 'backdrop_get_form',
     'page arguments' => array('dialog_lightbox_convert_form'),
     'access arguments' => array('administer site configuration'),
@@ -159,7 +159,8 @@ function dialog_lightbox_field_formatter_settings_form($field, $instance, $view_
   $element['gallery_custom'] = array(
     '#title' => t('Custom gallery'),
     '#type' => 'textfield',
-    '#maxlength' => 32,
+    // Long enough for a gallery name converted from Glightbox.
+    '#maxlength' => 128,
     '#default_value' => $settings['gallery_custom'],
     '#description' => t('Images on a page with the same gallery value are grouped together. Use only lowercase letters, numbers, hyphens and underscores.'),
     '#element_validate' => array('dialog_lightbox_gallery_custom_validate'),

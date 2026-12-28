@@ -1,6 +1,6 @@
 # Dialog Lightbox
 
-An accessible Colorbox replacement for Backdrop CMS. It opens images in a lightbox built on the browser's own `<dialog>` element, with one small script, no jQuery plugin and no external libraries. Sites using the Colorbox module can switch their image fields and Views over from one page.
+An accessible Colorbox and Glightbox replacement for Backdrop CMS. It opens images in a lightbox built on the browser's own `<dialog>` element, with one small script, no jQuery plugin and no external libraries. Sites using the Colorbox or Glightbox module can switch their image fields and Views over from one page.
 
 ## Features
 
@@ -9,7 +9,7 @@ An accessible Colorbox replacement for Backdrop CMS. It opens images in a lightb
 - **Keyboard, mouse and touch.** Swipe, or use the arrow keys, Home, End and Escape, or click the image, the buttons or the area around it.
 - **Galleries** by post, by page, by field or by a name of your own.
 - **Works without JavaScript.** Thumbnails are ordinary links to the larger image.
-- **Easy move from Colorbox.** One page switches a site's image fields and Views, keeping their settings.
+- **Easy move from Colorbox or Glightbox.** One page switches a site's image fields and Views, keeping their settings.
 
 ## Requirements
 
@@ -25,7 +25,7 @@ The lightbox needs Chrome 37, Edge 79, Firefox 98 or Safari 15.4, or later. In a
 
 Install this module using the official Backdrop CMS instructions at https://docs.backdropcms.org/documentation/extend-with-modules
 
-Then choose the *Dialog Lightbox* format for an image field, under Manage Displays or in a View. If the site uses Colorbox, go to Administration > Configuration > Media > Dialog Lightbox to switch it over.
+Then choose the *Dialog Lightbox* format for an image field, under Manage Displays or in a View. If the site uses Colorbox or Glightbox, go to Administration > Configuration > Media > Dialog Lightbox to switch it over.
 
 ## Documentation
 

@@ -21,19 +21,21 @@ Captions are plain text. HTML in a caption is shown as typed, or removed from a 
 - **Next and previous:** the buttons, the left and right arrow keys, swipe on a touch screen, or click the image to go forward. Home and End go to the first and last image.
 - **Close:** the close button, Escape, or click outside the image.
 
-## Moving from Colorbox
+## Moving from Colorbox or Glightbox
 
-1. Turn on Dialog Lightbox, leaving Colorbox on.
-2. Go to Administration > Configuration > Media > Dialog Lightbox. It lists every field, View, layout and file display that uses the Colorbox format.
+1. Turn on Dialog Lightbox, leaving the old module on.
+2. Go to Administration > Configuration > Media > Dialog Lightbox. It lists every field, View, layout and file display that uses the Colorbox or Glightbox format.
 3. Follow **Export the site configuration** on that page and save the file it downloads. There is no undo.
 4. Press **Switch selected to Dialog Lightbox**.
-5. Work through "Check before turning Colorbox off" on the same page, then turn Colorbox off.
+5. Work through "Check before turning Colorbox or Glightbox off" on the same page, then turn the old module off.
 
 These parts of Colorbox have no equivalent, so are listed for you to check rather than switched: "Colorbox load" links (often videos), "Colorbox inline" links, the Colorbox field in Views, and links with a `colorbox` class typed into content. Colorbox's slideshow and visual styles are not provided.
 
+Glightbox can show a title and a description, taken from any text field. Dialog Lightbox has one caption, so the page notes where the text will change. Caption position, zoom and transition effects are not provided.
+
 ## Ubercart
 
-Choose *Dialog Lightbox* as the product image widget in the Ubercart product settings. The Colorbox switch does this for you.
+Choose *Dialog Lightbox* as the product image widget in the Ubercart product settings. The switch page does this for you.
 
 ## For themers and developers
 

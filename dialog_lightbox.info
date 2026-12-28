@@ -1,5 +1,5 @@
 name = Dialog Lightbox
-description = "An accessible Colorbox replacement: opens images in a lightbox built on the browser's own dialog element, with no external libraries."
+description = "An accessible Colorbox and Glightbox replacement: opens images in a lightbox built on the browser's own dialog element, with no external libraries."
 backdrop = 1.x
 type = module
 package = Media
