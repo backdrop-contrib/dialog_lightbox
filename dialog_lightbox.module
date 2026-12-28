@@ -53,6 +53,7 @@ function dialog_lightbox_theme() {
         'url' => '',
         'caption' => '',
         'gallery' => '',
+        'frame' => TRUE,
         'attributes' => array(),
       ),
     ),
@@ -106,6 +107,7 @@ function dialog_lightbox_field_formatter_info() {
         'image_style' => '',
         'first_image_style' => '',
         'lightbox_style' => '',
+        'frame' => 1,
         'gallery' => 'post',
         'gallery_custom' => '',
         'caption' => 'auto',
@@ -146,6 +148,11 @@ function dialog_lightbox_field_formatter_settings_form($field, $instance, $view_
     '#empty_option' => t('None (original image)'),
     '#options' => $image_styles,
     '#description' => t('Image style to use in the lightbox. A style that limits the size makes large photos open faster.'),
+  );
+  $element['frame'] = array(
+    '#title' => t('Show a white frame around the image in the lightbox'),
+    '#type' => 'checkbox',
+    '#default_value' => $settings['frame'],
   );
   $element['gallery'] = array(
     '#title' => t('Gallery (image grouping)'),
@@ -226,6 +233,8 @@ function dialog_lightbox_field_formatter_settings_summary($field, $instance, $vi
   }
   $summary[] = t('Lightbox image style: @style', array('@style' => $styles[$settings['lightbox_style']] ?? $original));
 
+  $summary[] = empty($settings['frame']) ? t('Frame: No') : t('Frame: Yes');
+
   $gallery = _dialog_lightbox_gallery_options()[$settings['gallery']] ?? '';
   if ($settings['gallery'] == 'custom') {
     $gallery .= ' (' . $settings['gallery_custom'] . ')';
@@ -269,6 +278,7 @@ function dialog_lightbox_field_formatter_view($entity_type, $entity, $field, $in
       '#url' => $lightbox_style ? image_style_url($lightbox_style, $item['uri']) : file_create_url($item['uri']),
       '#caption' => _dialog_lightbox_caption($settings, $item, $entity_type, $entity),
       '#gallery' => _dialog_lightbox_gallery($settings, $field, $entity_type, $entity),
+      '#frame' => !empty($settings['frame']),
       // Attached here rather than on every page, so pages without a lightbox
       // image load nothing. It has to be on each image, because Views renders
       // them one at a time and ignores anything on the element around them.
@@ -402,6 +412,7 @@ function _dialog_lightbox_gallery(array $settings, array $field, $entity_type, $
  *   - url: The address of the larger image.
  *   - caption: Plain text caption.
  *   - gallery: Images with the same value are stepped through together.
+ *   - frame: Whether the larger image has a frame around it.
  *   - attributes: Extra attributes for the link.
  *
  * @return string
@@ -420,6 +431,9 @@ function theme_dialog_lightbox_link(array $variables) {
   $attributes['data-lightbox-gallery'] = $variables['gallery'];
   $attributes['data-lightbox-caption'] = $caption;
   $attributes['data-lightbox-alt'] = $alt;
+  if (!$variables['frame']) {
+    $attributes['data-lightbox-frame'] = 'none';
+  }
 
   $output = '';
   if (($image['style_name'] ?? '') === 'hide') {

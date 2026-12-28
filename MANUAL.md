@@ -9,6 +9,7 @@ Under Manage Displays for the content type, or in a View's field settings, set t
 | Content image style | The thumbnail. *Hide* shows no thumbnail but keeps the image in the gallery. |
 | Content image style for first image | A different style for the first image, such as one large image followed by small ones. |
 | Lightbox image style | The image that opens. *None* opens the original file; a style that limits the size is much faster for photos straight from a camera. |
+| White frame | A frame that makes the image stand out from the dark background. On unless you untick it. |
 | Gallery | Which images Previous and Next step through. |
 | Caption | The text under the image. *Automatic* uses the title text, then the alt text, then the content title. |
 
@@ -45,6 +46,8 @@ The dialog takes its colours and sizes from CSS custom properties:
       --dialog-lightbox-backdrop: rgb(0 0 0 / 0.88);
       --dialog-lightbox-surface: #1a1a1a;
       --dialog-lightbox-text: #fff;
+      --dialog-lightbox-frame: #fff;
+      --dialog-lightbox-frame-width: 0.625rem;
       --dialog-lightbox-button-size: 2.75rem;
     }
 
@@ -58,4 +61,4 @@ Any link can open in the lightbox:
       <img src="/files/thumb.jpg" alt="Six walkers beside a cairn">
     </a>
 
-Links added to the page later need no extra JavaScript. The markup comes from `theme_dialog_lightbox_link()`.
+Add `data-lightbox-frame="none"` to leave out the frame. Links added to the page later need no extra JavaScript. The markup comes from `theme_dialog_lightbox_link()`.

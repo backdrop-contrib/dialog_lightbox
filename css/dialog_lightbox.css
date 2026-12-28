@@ -10,6 +10,8 @@ a.dialog-lightbox[hidden] {
   --dialog-lightbox-backdrop: rgb(0 0 0 / 0.88);
   --dialog-lightbox-surface: #1a1a1a;
   --dialog-lightbox-text: #fff;
+  --dialog-lightbox-frame: #fff;
+  --dialog-lightbox-frame-width: 0.625rem;
   --dialog-lightbox-button-size: 2.75rem;
   --dialog-lightbox-gap: 0.5rem;
   --dialog-lightbox-gutter: calc(var(--dialog-lightbox-button-size) + 2 * var(--dialog-lightbox-gap));
@@ -59,6 +61,13 @@ html:has(.dialog-lightbox__dialog[open]) {
   min-height: 0;
   max-height: 100%;
   object-fit: contain;
+}
+
+.is-framed .dialog-lightbox__image {
+  box-sizing: border-box;
+  border: var(--dialog-lightbox-frame-width) solid var(--dialog-lightbox-frame);
+  /* Shows through transparent images, so dark logos stay readable. */
+  background: var(--dialog-lightbox-frame);
 }
 
 .is-gallery .dialog-lightbox__image {

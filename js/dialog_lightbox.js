@@ -189,6 +189,7 @@
     ui.dialog.classList.remove('is-error');
     ui.dialog.classList.add('is-loading');
     ui.dialog.classList.toggle('is-gallery', isGallery);
+    ui.dialog.classList.toggle('is-framed', link.dataset.lightboxFrame !== 'none');
     ui.previous.hidden = ui.next.hidden = ui.counter.hidden = !isGallery;
     ui.footer.hidden = !isGallery && !text.caption;
 
