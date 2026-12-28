@@ -13,9 +13,11 @@ An accessible Colorbox and Glightbox replacement for Backdrop CMS. It opens imag
 - **Works without JavaScript.** Thumbnails are ordinary links to the larger image.
 - **Easy move from Colorbox or Glightbox.** One page switches a site's image fields and Views, keeping their settings. Links written for Colorbox in content keep working once it is off.
 
-## How it compares
+## Similar Modules
 
-| | Dialog Lightbox | Colorbox | Glightbox | PhotoSwipe | Featherlight |
+Other lightbox modules for Backdrop, and how they compare:
+
+| | Dialog Lightbox | [Colorbox](https://github.com/backdrop-contrib/colorbox) | [Glightbox](https://github.com/backdrop-contrib/glightbox) | [PhotoSwipe](https://github.com/backdrop-contrib/photoswipe) | [Featherlight](https://github.com/backdrop-contrib/featherlight) |
 |---|---|---|---|---|---|
 | Built on | The browser's `<dialog>` element | jQuery Colorbox plugin | GLightbox library | PhotoSwipe 4 library | jQuery Featherlight plugin |
 | Script size, compressed | 5 KB | 7 KB, or 14 KB with HTML captions | 16 KB | 18 KB | 6 KB |
@@ -34,7 +36,7 @@ An accessible Colorbox and Glightbox replacement for Backdrop CMS. It opens imag
 | Appearance | One style, changed with CSS settings | Choice of styles | One style | One style | One style |
 | Settings | For each display | For the site and each display | For the site and each display | For the site and each display | For the site and each display |
 
-Compared in December 2026 using the Backdrop modules Colorbox 1.x-2.17.4, Glightbox 1.x-1.0.4, PhotoSwipe 1.x-2.1.3 and Featherlight 1.x-1.0.4. The Colorbox Swipe module adds swiping to Colorbox.
+Compared in December 2026 using the Backdrop modules Colorbox 1.x-2.17.4, Glightbox 1.x-1.0.4, PhotoSwipe 1.x-2.1.3 and Featherlight 1.x-1.0.4. The [Colorbox Swipe](https://github.com/backdrop-contrib/colorbox_swipe) module adds swiping to Colorbox.
 
 ## Requirements
 
